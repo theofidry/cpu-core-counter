@@ -37,9 +37,13 @@ jobs:
 
             -   name: "Install ComposerNormalize"
                 run: "phive install composer-normalize --trust-gpg-keys C00543248C87FB13"
+                env:
+                    GITHUB_AUTH_TOKEN: "${{ secrets.GITHUB_TOKEN }}"
 
             -   name: "Install PHP-CS-Fixer"
                 run: "phive install php-cs-fixer --trust-gpg-keys E82B2FB314E9906E"
+                env:
+                    GITHUB_AUTH_TOKEN: "${{ secrets.GITHUB_TOKEN }}"
 
             -   name: "Prevent the CI to install PHIVE"
                 run: "echo '#!/usr/bin/env sh' > .phive/install-phive"
@@ -166,6 +170,8 @@ jobs:
 
             -   name: "Install Infection"
                 run: "phive install infection --trust-gpg-keys C5095986493B4AA0"
+                env:
+                    GITHUB_AUTH_TOKEN: "${{ secrets.GITHUB_TOKEN }}"
 
             -   name: "Prevent the CI to install PHIVE"
                 run: "echo '#!/usr/bin/env sh' > .phive/install-phive"
