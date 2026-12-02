@@ -90,6 +90,13 @@
                 "Fidry\\CpuCoreCounter\\CpuCoreCounter::getAvailableForParallelisation"
             ]
         },
+        "LogicalAnd": {
+            "ignore": [
+                // Cannot test this case: it requires posix_sysconf() to exist
+                // without its constant.
+                "Fidry\\CpuCoreCounter\\Finder\\PosixSysconfFinder::isAvailable"
+            ]
+        },
         "LogicalOr": {
             "ignore": [
                 // False positive: the mutant only differs when exactly one
