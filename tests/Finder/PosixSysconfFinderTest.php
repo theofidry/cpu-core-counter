@@ -15,7 +15,6 @@ namespace Fidry\CpuCoreCounter\Test\Finder;
 
 use Fidry\CpuCoreCounter\Finder\PosixSysconfFinder;
 use PHPUnit\Framework\TestCase;
-use function defined;
 use function function_exists;
 use function posix_sysconf;
 use function sprintf;
@@ -99,6 +98,12 @@ final class PosixSysconfFinderTest extends TestCase
             .'Will return "12".',
         ];
 
+        yield 'zero' => [
+            0,
+            'Executed "posix_sysconf(POSIX_SC_NPROCESSORS_ONLN)" and got "0".'.PHP_EOL
+            .'Will return "null".',
+        ];
+
         yield 'failure reported by sysconf' => [
             -1,
             'Executed "posix_sysconf(POSIX_SC_NPROCESSORS_ONLN)" and got "-1".'.PHP_EOL
@@ -107,30 +112,43 @@ final class PosixSysconfFinderTest extends TestCase
 
         yield 'posix_sysconf() is not available' => [
             null,
-            'The function "posix_sysconf" or the constant "POSIX_SC_NPROCESSORS_ONLN" is not available: they require PHP 8.3+ and the posix extension.'.PHP_EOL
+            'The function "posix_sysconf" or the constant "POSIX_SC_NPROCESSORS_ONLN" is not available: PHP is older than 8.3, the posix extension is not loaded, or the function is disabled with "disable_functions".'.PHP_EOL
             .'Will return "null".',
         ];
     }
 
+    /**
+     * @requires function posix_sysconf
+     */
     public function test_it_uses_posix_sysconf_by_default(): void
     {
         $finder = new PosixSysconfFinder();
+        $expected = posix_sysconf(POSIX_SC_NPROCESSORS_ONLN);
 
-        if (
-            !function_exists('posix_sysconf')
-            || !defined('POSIX_SC_NPROCESSORS_ONLN')
-        ) {
-            self::assertNull($finder->find());
-            self::assertStringContainsString('is not available', $finder->diagnose());
+        self::assertGreaterThan(0, $expected);
+        self::assertSame($expected, $finder->find());
+        self::assertSame(
+            sprintf(
+                'Executed "posix_sysconf(POSIX_SC_NPROCESSORS_ONLN)" and got "%1$d".'.PHP_EOL
+                .'Will return "%1$d".',
+                $expected
+            ),
+            $finder->diagnose()
+        );
+    }
 
-            return;
+    public function test_it_finds_nothing_when_posix_sysconf_is_not_available(): void
+    {
+        if (function_exists('posix_sysconf')) {
+            self::markTestSkipped('Requires posix_sysconf() to be unavailable.');
         }
 
-        $value = posix_sysconf(POSIX_SC_NPROCESSORS_ONLN);
+        $finder = new PosixSysconfFinder();
 
-        self::assertSame($value > 0 ? $value : null, $finder->find());
-        self::assertStringContainsString(
-            sprintf('and got "%d".', $value),
+        self::assertNull($finder->find());
+        self::assertSame(
+            'The function "posix_sysconf" or the constant "POSIX_SC_NPROCESSORS_ONLN" is not available: PHP is older than 8.3, the posix extension is not loaded, or the function is disabled with "disable_functions".'.PHP_EOL
+            .'Will return "null".',
             $finder->diagnose()
         );
     }

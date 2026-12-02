@@ -13,6 +13,7 @@ declare(strict_types=1);
 
 namespace Fidry\CpuCoreCounter\Finder;
 
+use Closure;
 use function defined;
 use function function_exists;
 use function implode;
@@ -31,33 +32,36 @@ use const POSIX_SC_NPROCESSORS_ONLN;
  * It does not account for the CPU affinity of the process with glibc or on
  * macOS: it counts every online CPU. See CpuAffinityFinder for that.
  *
+ * On macOS, sysconf(3) reads the "hw.activecpu" sysctl, whereas
+ * HwLogicalFinder reads "hw.logicalcpu". Both give the same count unless the
+ * power management mode takes CPUs offline.
+ *
  * @see https://www.php.net/manual/en/function.posix-sysconf.php
  * @see https://man7.org/linux/man-pages/man3/sysconf.3.html
  */
 final class PosixSysconfFinder implements CpuCoreFinder
 {
     /**
-     * @var (callable(): (int|null))|null
+     * @var (Closure(): (int|null))
      */
     private $sysconf;
 
     /**
-     * @param (callable(): (int|null))|null $sysconf Gives the value of
-     *                                               _SC_NPROCESSORS_ONLN or null if it cannot be queried. Uses
-     *                                               posix_sysconf() by default; it is meant for testing.
+     * @param (Closure(): (int|null))|null $sysconf Gives the value of _SC_NPROCESSORS_ONLN or null if it cannot be queried. Uses
+     *                                              posix_sysconf() by default; it is meant for testing.
      */
-    public function __construct(?callable $sysconf = null)
+    public function __construct(?Closure $sysconf = null)
     {
-        $this->sysconf = $sysconf;
+        $this->sysconf = $sysconf ?? Closure::fromCallable([$this, 'getOnlineProcessorCount']);
     }
 
     public function diagnose(): string
     {
-        $value = $this->getOnlineProcessorCount();
+        $value = ($this->sysconf)();
 
         $lines = [
             null === $value
-                ? 'The function "posix_sysconf" or the constant "POSIX_SC_NPROCESSORS_ONLN" is not available: they require PHP 8.3+ and the posix extension.'
+                ? 'The function "posix_sysconf" or the constant "POSIX_SC_NPROCESSORS_ONLN" is not available: PHP is older than 8.3, the posix extension is not loaded, or the function is disabled with "disable_functions".'
                 : sprintf(
                     'Executed "posix_sysconf(POSIX_SC_NPROCESSORS_ONLN)" and got "%d".',
                     $value
@@ -76,7 +80,7 @@ final class PosixSysconfFinder implements CpuCoreFinder
      */
     public function find(): ?int
     {
-        return self::parse($this->getOnlineProcessorCount());
+        return self::parse(($this->sysconf)());
     }
 
     public function toString(): string
@@ -86,19 +90,16 @@ final class PosixSysconfFinder implements CpuCoreFinder
 
     private function getOnlineProcessorCount(): ?int
     {
-        if (null !== $this->sysconf) {
-            return ($this->sysconf)();
-        }
+        return self::isAvailable()
+            ? posix_sysconf(POSIX_SC_NPROCESSORS_ONLN)
+            : null;
+    }
 
+    private static function isAvailable(): bool
+    {
         // The function may also be disabled, e.g. with disable_functions.
-        if (
-            !function_exists('posix_sysconf')
-            || !defined('POSIX_SC_NPROCESSORS_ONLN')
-        ) {
-            return null;
-        }
-
-        return posix_sysconf(POSIX_SC_NPROCESSORS_ONLN);
+        return function_exists('posix_sysconf')
+            && defined('POSIX_SC_NPROCESSORS_ONLN');
     }
 
     /**
