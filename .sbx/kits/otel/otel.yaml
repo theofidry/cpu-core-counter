@@ -1,0 +1,51 @@
+# syntax=docker/sandbox-kit:3
+---
+schemaVersion: "3"
+kind: mixin
+displayName: CpuCoreCounter OpenTelemetry
+description: Project for the Composer package `fidry/cpu-core-counter`.
+
+args:
+    otelResourceAttributes:
+        default: "project=cpu-core-counter,deployment.environment=sandbox"
+        env: OTEL_RESOURCE_ATTRIBUTES
+    claudeCodeEnableTelemetry:
+        default: "1"
+        env: CLAUDE_CODE_ENABLE_TELEMETRY
+    claudeCodeEnhancedTelemetryBeta:
+        default: "1"
+        env: CLAUDE_CODE_ENHANCED_TELEMETRY_BETA
+    otelExporterOtlpProtocol:
+        default: "http/protobuf"
+        env: OTEL_EXPORTER_OTLP_PROTOCOL
+    otelExporterOtlpEndpoint:
+        default: "http://host.docker.internal:4318"
+        env: OTEL_EXPORTER_OTLP_ENDPOINT
+    otelTracesExporter:
+        default: "otlp"
+        env: OTEL_TRACES_EXPORTER
+    otelMetricsExporter:
+        default: "otlp"
+        env: OTEL_METRICS_EXPORTER
+    otelLogsExporter:
+        default: "otlp"
+        env: OTEL_LOGS_EXPORTER
+    otelServiceName:
+        default: "claude-code"
+        env: OTEL_SERVICE_NAME
+
+capabilities:
+    - type: com.docker.sandbox/network-policy@1
+      config:
+          runtime:
+              allow:
+                  # The Node fragment adds NodeSource's apt repository. Without this,
+                  # `just build claude` silently falls back to Ubuntu's nodejs, which
+                  # ships no npm, and dies on the next step.
+                  - "deb.nodesource.com:443"
+                  # sury's apt repository, where the claude-php image gets PHP and its
+                  # extensions. Without this, `just build claude-php` dies at apt-get
+                  # update — the proxy answers the repository with a 403.
+                  - "packages.sury.org:443"
+                  # The OpenTelemetry collector on the host.
+                  - "host.docker.internal:4318"
