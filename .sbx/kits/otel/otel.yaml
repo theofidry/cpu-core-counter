@@ -7,7 +7,7 @@ description: Project for the Composer package `fidry/cpu-core-counter`.
 
 args:
     otelResourceAttributes:
-        default: "project=cpu-core-counter,deployment.environment=sandbox"
+        default: "project=cpu-core-counter,deployment.environment.name=sandbox"
         env: OTEL_RESOURCE_ATTRIBUTES
     claudeCodeEnableTelemetry:
         default: "1"
