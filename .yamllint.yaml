@@ -4,6 +4,7 @@ ignore: |
     .build/
     .phive/
     .notes/
+    .sbx/kits/
     vendor/
 
 rules:
