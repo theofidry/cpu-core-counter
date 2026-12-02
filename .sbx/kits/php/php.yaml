@@ -48,8 +48,7 @@ capabilities:
                     }
 
                     apt_retry apt-get update
-                    # php-cli already bundles ctype, iconv, pcntl, phar, posix and
-                    # tokenizer. mbstring + xml (dom, xmlwriter) are required by PHPUnit,
+                    # php-cli already bundles some extensions that are required by PHPUnit,
                     # curl speeds up Composer, pcov provides code coverage.
                     apt_retry apt-get install -y --no-install-recommends \
                         php-cli \

@@ -39,13 +39,5 @@ capabilities:
       config:
           runtime:
               allow:
-                  # The Node fragment adds NodeSource's apt repository. Without this,
-                  # `just build claude` silently falls back to Ubuntu's nodejs, which
-                  # ships no npm, and dies on the next step.
-                  - "deb.nodesource.com:443"
-                  # sury's apt repository, where the claude-php image gets PHP and its
-                  # extensions. Without this, `just build claude-php` dies at apt-get
-                  # update — the proxy answers the repository with a 403.
-                  - "packages.sury.org:443"
                   # The OpenTelemetry collector on the host.
                   - "host.docker.internal:4318"
