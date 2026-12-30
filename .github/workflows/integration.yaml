@@ -26,7 +26,7 @@ jobs:
                     persist-credentials: false
 
             -   name: "Set up PHP"
-                uses: "shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962" # 2.40.0
+                uses: "shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a" # 2.41.0
                 with:
                     coverage: "none"
                     php-version: "${{ matrix.php-version }}"
@@ -68,7 +68,7 @@ jobs:
                     persist-credentials: false
 
             -   name: "Set up PHP"
-                uses: "shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962" # 2.40.0
+                uses: "shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a" # 2.41.0
                 with:
                     coverage: "none"
                     php-version: "${{ matrix.php-version }}"
@@ -101,7 +101,7 @@ jobs:
                     persist-credentials: false
 
             -   name: "Set up PHP"
-                uses: "shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962" # 2.40.0
+                uses: "shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a" # 2.41.0
                 with:
                     coverage: "none"
                     php-version: "${{ matrix.php-version }}"
@@ -134,7 +134,7 @@ jobs:
                     composer remove --dev phpstan/* --no-update --no-install;
 
             -   name: "Set up PHP"
-                uses: "shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962" # 2.40.0
+                uses: "shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a" # 2.41.0
                 with:
                     coverage: "none"
                     php-version: "${{ matrix.php-version }}"
@@ -159,7 +159,7 @@ jobs:
                     persist-credentials: false
 
             -   name: "Set up PHP"
-                uses: "shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962" # 2.40.0
+                uses: "shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a" # 2.41.0
                 with:
                     coverage: "xdebug"
                     php-version: "${{ matrix.php-version }}"
@@ -199,7 +199,7 @@ jobs:
                     persist-credentials: false
 
             -   name: "Set up PHP"
-                uses: "shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962" # 2.40.0
+                uses: "shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a" # 2.41.0
                 with:
                     coverage: "xdebug"
                     php-version: "${{ matrix.php-version }}"
@@ -228,7 +228,7 @@ jobs:
                     persist-credentials: false
 
             -   name: "Set up PHP"
-                uses: "shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962" # 2.40.0
+                uses: "shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a" # 2.41.0
                 with:
                     coverage: "xdebug"
                     php-version: "${{ matrix.php-version }}"
@@ -257,7 +257,7 @@ jobs:
                     persist-credentials: false
 
             -   name: "Set up PHP"
-                uses: "shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962" # 2.40.0
+                uses: "shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a" # 2.41.0
                 with:
                     coverage: "xdebug"
                     php-version: "${{ matrix.php-version }}"
@@ -286,7 +286,7 @@ jobs:
                     persist-credentials: false
 
             -   name: "Set up PHP"
-                uses: "shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962" # 2.40.0
+                uses: "shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a" # 2.41.0
                 with:
                     coverage: "xdebug"
                     php-version: "${{ matrix.php-version }}"
